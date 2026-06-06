@@ -1,0 +1,20 @@
+import { Navigate } from 'react-router-dom';
+import useAuth from '../../hooks/useAuth';
+import LoadingSpinner from './LoadingSpinner';
+
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) return <LoadingSpinner />;
+  if (!user)   return <Navigate to="/login" replace />;
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    if (user.role === 'admin')       return <Navigate to="/admin/dashboard" replace />;
+    if (user.role === 'user')        return <Navigate to="/user/dashboard"  replace />;
+    if (user.role === 'store_owner') return <Navigate to="/owner/dashboard" replace />;
+  }
+
+  return children;
+};
+
+export default ProtectedRoute;
